@@ -21,35 +21,49 @@ Run:  python3 main.py
 
 import os
 
+# The excuse is built from two beats so the joke's shape stays visible
+# in the code: an ordinary setup (left the house on time) and the twist
+# (the keys behaved like a protected witness). Keeping the beats apart
+# makes the line easy to retune without touching the writer below.
+SETUP = "Sorry I'm late \u2014 I left on time, but "
+
+TWIST = (
+    "my keys went into witness protection and only resurfaced "
+    "once I'd already missed the bus."
+)
+
 # The excuse, in the texter's own voice: a deadpan message to the boss.
 # The setup is ordinary (left the house on time) and the twist is the
 # keys going into "witness protection": an everyday object suddenly
 # treated like a federal case, which is why the bus was missed.
 # 126 characters, one line, no trailing newline, well inside the
 # 140-character gate.
-EXCUSE = (
-    "Sorry I'm late \u2014 I left on time, but my keys went into "
-    "witness protection and only resurfaced once I'd already "
-    "missed the bus."
-)
+EXCUSE = SETUP + TWIST
 
 OUTPUT_PATH = "/output/entry.txt"
 
 
+def build_excuse() -> str:
+    """Assemble the excuse and check it against the bounty gate."""
+    excuse = EXCUSE
+    if not 1 <= len(excuse) <= 140:
+        raise ValueError(
+            "excuse must be 1-140 characters, got %d" % len(excuse)
+        )
+    if excuse != excuse.strip():
+        raise ValueError("excuse must not start or end with whitespace")
+    if "\n" in excuse or "\r" in excuse:
+        raise ValueError("excuse must be a single line")
+    return excuse
+
+
 def main() -> None:
     """Write the excuse to /output/entry.txt, exactly as it stands."""
-    if not 1 <= len(EXCUSE) <= 140:
-        raise ValueError(
-            "excuse must be 1-140 characters, got %d" % len(EXCUSE)
-        )
-    if EXCUSE != EXCUSE.strip():
-        raise ValueError("excuse must not start or end with whitespace")
-    if "\n" in EXCUSE or "\r" in EXCUSE:
-        raise ValueError("excuse must be a single line")
+    excuse = build_excuse()
 
     os.makedirs(os.path.dirname(OUTPUT_PATH), exist_ok=True)
     with open(OUTPUT_PATH, "w", encoding="utf-8", newline="") as handle:
-        handle.write(EXCUSE)
+        handle.write(excuse)
 
 
 if __name__ == "__main__":
